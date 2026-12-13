@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import SwiftUICore
+import SwiftUI
 
 class GameLevelManager: ObservableObject {
     @Published var colors: [Color] = [.red, .green, .blue, .yellow]
