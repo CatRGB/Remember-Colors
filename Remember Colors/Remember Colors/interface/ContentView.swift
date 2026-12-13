@@ -149,7 +149,7 @@ struct ContentView: View {
     }
     
     func createNewGame() {
-        colorSequence = [Int.random(in: 0..<levelManager.colors.count)]
+        colorSequence.removeAll() // startNextLevel adds the first color after the reset.
         colorsToTap = []
         sequenceIndex = 0
         infoText = "Level: 1"
