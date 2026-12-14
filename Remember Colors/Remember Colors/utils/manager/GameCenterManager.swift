@@ -190,28 +190,22 @@ class GameCenterManager: NSObject, ObservableObject, GKGameCenterControllerDeleg
     
     
     func reportAchievementOnce(identifier: String, percentComplete: Double = 100) {
-        print("🔍 Versuche Achievement zu prüfen: \(identifier)")
+        guard isAuthenticated else { return }
 
         GKAchievement.loadAchievements { achievements, error in
-            guard let achievements = achievements else {
+            guard error == nil, let achievements else {
                 print("❌ Fehler beim Laden der Achievements: \(error?.localizedDescription ?? "Unbekannt")")
                 return
             }
 
-            if let achievement = achievements.first(where: { $0.identifier == identifier }) {
-                if achievement.isCompleted {
-                    print("✅ Achievement '\(identifier)' bereits abgeschlossen.")
-                } else {
-                    print("🚀 Melde Achievement '\(identifier)' mit \(percentComplete)%")
-                    self.reportAchievement(identifier: identifier, percentComplete: percentComplete)
-                }
-            } else {
-                print("⚠️ Achievement-ID '\(identifier)' nicht gefunden.")
+            // Game Center returns existing player progress, not the configured catalog.
+            if achievements.contains(where: { $0.identifier == identifier && $0.isCompleted }) {
+                return
             }
+            self.reportAchievement(identifier: identifier, percentComplete: percentComplete)
         }
     }
 
-    
     func loadAchievements() {
         GKAchievement.loadAchievements { [weak self ] achievements, error in
             if let achievements = achievements {
