@@ -6,17 +6,20 @@
 //
 
 import Foundation
+import Combine
 
 class CurrencyManager: ObservableObject {
+    private let defaults: UserDefaults
     
     @Published var coins: Int {
         didSet {
-            UserDefaults.standard.set(coins, forKey: "coins")
+            defaults.set(coins, forKey: "coins")
         }
     }
     
-    init() {
-        self.coins = UserDefaults.standard.integer(forKey: "coins")
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        self.coins = defaults.integer(forKey: "coins")
     }
     
     func addCoins(_ amount: Int) {

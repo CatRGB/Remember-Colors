@@ -34,7 +34,7 @@ struct ContentView: View {
     @StateObject private var levelManager = GameLevelManager()
     @ObservedObject private var highscoreManager = HighscoreManager.shared
     @ObservedObject private var gcManager = GameCenterManager.shared
-    @StateObject private var currencyManager = CurrencyManager()
+    @EnvironmentObject private var currencyManager: CurrencyManager
     @EnvironmentObject var settingsManager : SettingsManager
     
     @EnvironmentObject var shopState: ShopState
@@ -269,18 +269,19 @@ struct ContentView: View {
     }
     
     func colorButtonHandler(_ index: Int) {
-        guard !colorsToTap.isEmpty else { return }
+        guard isUserInteractionEnabled, !gameEnded, !colorsToTap.isEmpty else { return }
         let expectColor = colorsToTap.removeFirst()
         
         if index == expectColor {
             if colorsToTap.isEmpty {
+                isUserInteractionEnabled = false
+                currencyManager.addCoins(5)
                 gameRunning = false
                 infoText = "Level \(colorSequence.count) geschafft!"
                 
                 let showContinueButton = colorSequence.count % 5 == 0
                 actionButtonText = showContinueButton ? "Weiter zum nächsten Level" : ""
                 isActionButtonEnabled = showContinueButton
-                isUserInteractionEnabled = false
 
                 animateSuccess = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -301,4 +302,7 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .environmentObject(CurrencyManager())
+        .environmentObject(SettingsManager.shared)
+        .environmentObject(ShopState())
 }
