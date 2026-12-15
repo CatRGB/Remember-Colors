@@ -8,55 +8,55 @@
 import SwiftUI
 
 struct Credits: View {
-    
-    @State private var offset: CGFloat = UIScreen.main.bounds.height
-    @State private var navigateToSettingsView = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ZStack {
-            if navigateToSettingsView {
-                SettingView()
-                    .transition(.move(edge: .trailing))
-                    .zIndex(1)
-            } else {
-                VStack {
-                    Spacer()
-
-                    Text("""
-                    Danke an alle, die mir bei diesem Projekt geholfen und mich unterstützt haben.
-                                        
-                    Vielen Dank auch an die Tester:
-
-                    - Meine Familie
-                    - Jonah Richter
-                    - Tee ☕  
-                    - Und meiner Geduld!
-                                        
-                    🐉✨ Remember Colors ✨🐉
-                    """)
-                    .font(.title3)
-                    .multilineTextAlignment(.center)
-                    .padding()
-                    .offset(y: offset)
-                    .onAppear {
-                        // Starte Scrollanimation
-                        withAnimation(.linear(duration: 30)) {
-                            offset = -UIScreen.main.bounds.height
-                        }
-                        // Nach 22 Sekunden navigieren (etwas Puffer nach der Animation)
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
-                            withAnimation {
-                                navigateToSettingsView = true
-                            }
-                        }
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 24) {
+                    VStack(spacing: 8) {
+                        Text("🐉")
+                            .font(.largeTitle)
+                            .accessibilityHidden(true)
+                        Text("Remember Colors")
+                            .font(.largeTitle.bold())
                     }
+                    .multilineTextAlignment(.center)
 
-                    Spacer()
+                    VStack(alignment: .leading, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Entwicklung & Design")
+                                .font(.headline)
+                                .accessibilityAddTraits(.isHeader)
+                            Text("Josi Salehi")
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Danke fürs Testen!")
+                                .font(.headline)
+                                .accessibilityAddTraits(.isHeader)
+                            Text("Meiner Familie und Meinen Freunde")
+                        }
+                        Text("Und danke an den Tee ☕ und meine Geduld.")
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: 430, alignment: .leading)
+                    .padding(20)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                }
+                .frame(maxWidth: .infinity)
+                .padding(24)
+            }
+            .navigationTitle("Credits")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fertig") { dismiss() }
                 }
             }
         }
     }
 }
+
 #Preview {
     Credits()
 }

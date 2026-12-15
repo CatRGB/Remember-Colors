@@ -23,6 +23,8 @@ struct ContentView: View {
     @State private var gameRunning = false
     @State private var animateSuccess: Bool = false
     
+    @State private var coinsEarnedThisRun = 0
+
     @State private var navigateToStartUI = false
     @State private var startPressed = false
     @State private var isFirstLaunch = true
@@ -125,7 +127,8 @@ struct ContentView: View {
                                 navigateToStartUI = true
                             }
                         }
-                    }
+                    },
+                    coinsEarned: coinsEarnedThisRun
                 )
                 .zIndex(1)
             }
@@ -149,6 +152,7 @@ struct ContentView: View {
     }
     
     func createNewGame() {
+        coinsEarnedThisRun = 0
         colorSequence.removeAll() // startNextLevel adds the first color after the reset.
         colorsToTap = []
         sequenceIndex = 0
@@ -275,7 +279,8 @@ struct ContentView: View {
         if index == expectColor {
             if colorsToTap.isEmpty {
                 isUserInteractionEnabled = false
-                currencyManager.addCoins(5)
+                currencyManager.addCoins(5) // Coin Vergabe pro Level
+                coinsEarnedThisRun += 5
                 gameRunning = false
                 infoText = "Level \(colorSequence.count) geschafft!"
                 

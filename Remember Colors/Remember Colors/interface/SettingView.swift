@@ -20,7 +20,7 @@ struct SettingView: View {
     // Navigation
     @State private var startPressed = false
     @State private var navigateToContentView = false
-    @State private var navigateToCreditsView = false
+    @State private var showCredits = false
     
     let columns = [
             GridItem(.flexible()),
@@ -35,11 +35,6 @@ struct SettingView: View {
                     .transition(.move(edge: .trailing))
                     .zIndex(1)
             }
-            if navigateToCreditsView{
-                Credits()
-                    .transition(.move(edge: .trailing))
-                    .zIndex(1)
-            }
             
             VStack(spacing: 20) {
                 Text("Settings")
@@ -49,21 +44,13 @@ struct SettingView: View {
                 
                 
                 LazyVGrid(columns: columns, spacing: 30) {
-                    Button("Bewerten") {
-                        // Soll die Apple App Page
+                    if let reviewURL = URL(string: "https://apps.apple.com/app/id6745429094?action=write-review") {
+                        Link("Bewerten", destination: reviewURL)
+                            .buttonStyle(rateSettingButton())
                     }
-                    .buttonStyle(rateSettingButton())
-                    
-                    Button("CREDITS") {
-                        withAnimation(.easeInOut(duration: 0.5)) {
-                            startPressed = true
-                        }
-                        // Verzögerung und dann Navigation zu ContentView
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            withAnimation {
-                                navigateToCreditsView = true
-                            }
-                        }
+
+                    Button("Credits") {
+                        showCredits = true
                     }
                     .buttonStyle(creditsSettingButton())
                 }
@@ -82,7 +69,15 @@ struct SettingView: View {
                 VStack(spacing: 20) {
                     HapticTestView()
                         .padding(.horizontal)
-                    
+
+                    if let privacyURL = URL(string: "https://portfolio.drive-sync.de/remember-colors/datenschutz") {
+                        Link(destination: privacyURL) {
+                            Label("Datenschutz", systemImage: "hand.raised")
+                                .font(.subheadline)
+                                .frame(minHeight: 44)
+                        }
+                    }
+
                     Button("") {
                         withAnimation(.easeInOut(duration: 0.5)) {
                             startPressed = true
@@ -94,7 +89,6 @@ struct SettingView: View {
                             }
                         }
                     }
-                    .padding(.top, 30)
                     .buttonStyle(backButton())
                 }
                 
@@ -106,6 +100,9 @@ struct SettingView: View {
         }
         .zIndex(startPressed ? 0 : 1) // UI nach außen gleiten lassen
         .edgesIgnoringSafeArea(.all)
+        .sheet(isPresented: $showCredits) {
+            Credits()
+        }
     }
 }
 

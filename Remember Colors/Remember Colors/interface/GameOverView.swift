@@ -10,11 +10,15 @@ import SwiftUI
 struct GameOverView: View {
     let onRestart: () -> Void
     let onBackToStart: () -> Void
+    let coinsEarned: Int
 
     var body: some View {
         VStack(spacing: 20) {
             Text("Game Over")
                 .modifier(TitleStyle())
+
+            Text("Diese Runde: +\(coinsEarned) Coins")
+                .font(.headline)
 
             Button("") {
                 onRestart()
